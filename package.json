@@ -1,0 +1,47 @@
+{
+  "name": "expo-store-ready",
+  "version": "0.1.0",
+  "description": "Pré-revisão de loja para apps Expo e React Native: acha no código os motivos de recusa mais comuns da App Store e do Google Play antes do envio.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "expo-store-ready": "dist/src/cli.js"
+  },
+  "files": [
+    "LICENSE",
+    "dist/src",
+    "README.md",
+    "CHECKLIST.md"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "exemplo": "npm run build && node dist/src/cli.js examples/app-com-problemas --offline",
+    "prepublishOnly": "npm test"
+  },
+  "keywords": [
+    "expo",
+    "react-native",
+    "app-store",
+    "google-play",
+    "review",
+    "rejection",
+    "preflight"
+  ],
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/layramendes/expo-store-ready.git"
+  },
+  "homepage": "https://github.com/layramendes/expo-store-ready#readme",
+  "bugs": {
+    "url": "https://github.com/layramendes/expo-store-ready/issues"
+  },
+  "author": "Layra Mendes"
+}

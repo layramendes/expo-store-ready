@@ -1,0 +1,450 @@
+{
+  "project": "app-com-problemas",
+  "configSource": "app.json",
+  "summary": {
+    "alto": 9,
+    "medio": 3,
+    "baixo": 0
+  },
+  "checks": [
+    {
+      "id": "permissoes-ios",
+      "title": {
+        "pt": "Textos de permissão no iOS",
+        "en": "iOS permission purpose strings"
+      },
+      "store": "apple",
+      "passed": false,
+      "findings": [
+        {
+          "checkId": "permissoes-ios",
+          "risk": "alto",
+          "store": "apple",
+          "title": {
+            "pt": "Sem texto de permissão para câmera",
+            "en": "No purpose string for camera"
+          },
+          "detail": {
+            "pt": "A biblioteca expo-camera usa câmera, mas o app.json não tem NSCameraUsageDescription. O Expo coloca um texto padrão genérico, e a Apple recusa textos que não dizem para que o dado é usado.",
+            "en": "expo-camera uses the camera, but app.json has no NSCameraUsageDescription. Expo falls back to a generic default, and Apple rejects purpose strings that do not say what the data is used for."
+          },
+          "fix": {
+            "pt": "Em app.json, adicione ios.infoPlist.NSCameraUsageDescription (ou a opção \"cameraPermission\" do plugin expo-camera) com uma frase que diga o uso real. Ex.: \"Usamos a câmera para você fotografar o comprovante e anexar à conta.\"",
+            "en": "In app.json, add ios.infoPlist.NSCameraUsageDescription (or the \"cameraPermission\" option of the expo-camera plugin) with a sentence that states the real use. E.g. \"We use the camera so you can photograph the receipt and attach it to the bill.\""
+          },
+          "rules": [
+            {
+              "name": "Apple 5.1.1(ii) (Permission / purpose strings)",
+              "url": "https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage"
+            }
+          ],
+          "where": [
+            "app.json"
+          ]
+        },
+        {
+          "checkId": "permissoes-ios",
+          "risk": "alto",
+          "store": "apple",
+          "title": {
+            "pt": "Texto de permissão fraco para localização",
+            "en": "Weak purpose string for location"
+          },
+          "detail": {
+            "pt": "NSLocationWhenInUseUsageDescription = \"Precisamos da localização\" (curto demais, não explica o uso / too short, does not explain the use). A Apple pede que o texto explique de forma clara e completa o uso do dado.",
+            "en": "NSLocationWhenInUseUsageDescription = \"Precisamos da localização\" (curto demais, não explica o uso / too short, does not explain the use). Apple requires the string to clearly and completely describe the use of the data."
+          },
+          "fix": {
+            "pt": "Reescreva dizendo o que o app faz com o dado e qual o benefício para a pessoa, em uma frase.",
+            "en": "Rewrite it to say what the app does with the data and how it helps the user, in one sentence."
+          },
+          "rules": [
+            {
+              "name": "Apple 5.1.1(ii) (Permission / purpose strings)",
+              "url": "https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage"
+            }
+          ],
+          "where": [
+            "app.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "manifesto-privacidade",
+      "title": {
+        "pt": "Manifesto de privacidade da Apple",
+        "en": "Apple privacy manifest"
+      },
+      "store": "apple",
+      "passed": false,
+      "findings": [
+        {
+          "checkId": "manifesto-privacidade",
+          "risk": "medio",
+          "store": "apple",
+          "title": {
+            "pt": "Manifesto de privacidade incompleto",
+            "en": "Incomplete privacy manifest"
+          },
+          "detail": {
+            "pt": "Bibliotecas do projeto usam APIs que a Apple obriga a justificar, e o app.json não declara: NSPrivacyAccessedAPICategoryDiskSpace (react-native-device-info), NSPrivacyAccessedAPICategorySystemBootTime (react-native-device-info). O envio pode ser barrado com o aviso ITMS-91053.",
+            "en": "Project libraries use APIs that Apple requires you to justify, and app.json does not declare them: NSPrivacyAccessedAPICategoryDiskSpace (react-native-device-info), NSPrivacyAccessedAPICategorySystemBootTime (react-native-device-info). The upload can be blocked with ITMS-91053."
+          },
+          "fix": {
+            "pt": "Adicione em app.json, dentro de ios.privacyManifests.NSPrivacyAccessedAPITypes, cada categoria com o motivo que se aplica ao seu uso (veja a lista de motivos na regra citada).",
+            "en": "Add each category under ios.privacyManifests.NSPrivacyAccessedAPITypes in app.json, with the reason that matches your use (see the reason list in the cited rule)."
+          },
+          "rules": [
+            {
+              "name": "Apple: Privacy manifest / required reason APIs (ITMS-91053)",
+              "url": "https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api"
+            }
+          ],
+          "where": [
+            "app.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exclusao-conta",
+      "title": {
+        "pt": "Exclusão de conta dentro do app",
+        "en": "In-app account deletion"
+      },
+      "store": "ambas",
+      "passed": false,
+      "findings": [
+        {
+          "checkId": "exclusao-conta",
+          "risk": "alto",
+          "store": "ambas",
+          "title": {
+            "pt": "O app cria conta, mas não deixa excluir",
+            "en": "The app creates accounts but cannot delete them"
+          },
+          "detail": {
+            "pt": "Achei criação de conta ou login, mas nenhum fluxo de exclusão de conta no código. A Apple e o Google exigem que a pessoa consiga excluir a conta pelo próprio app; o Google também pede um link na web.",
+            "en": "Found account creation or sign-in, but no account deletion flow in the code. Apple and Google require users to delete their account from inside the app; Google also requires a web link."
+          },
+          "fix": {
+            "pt": "Crie em Configurações um botão \"Excluir minha conta\" que apaga a conta e os dados (ex.: uma função no servidor que chama auth.admin.deleteUser no Supabase). Publique também uma página na web para pedir a exclusão e cadastre o link no Play Console.",
+            "en": "Add a \"Delete my account\" button in Settings that deletes the account and its data (e.g. a server function calling auth.admin.deleteUser in Supabase). Also publish a web page to request deletion and add its link in Play Console."
+          },
+          "rules": [
+            {
+              "name": "Apple 5.1.1(v) (Account Sign-In / account deletion)",
+              "url": "https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage"
+            },
+            {
+              "name": "Google Play: app account deletion requirements",
+              "url": "https://support.google.com/googleplay/android-developer/answer/13327111"
+            }
+          ],
+          "where": [
+            "src/supabase.ts:8",
+            "src/supabase.ts:12"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "login-apple",
+      "title": {
+        "pt": "Login social sem opção equivalente (Apple)",
+        "en": "Social login without an equivalent option (Apple)"
+      },
+      "store": "apple",
+      "passed": false,
+      "findings": [
+        {
+          "checkId": "login-apple",
+          "risk": "alto",
+          "store": "apple",
+          "title": {
+            "pt": "Login com Google/Facebook sem \"Entrar com a Apple\"",
+            "en": "Google/Facebook login without \"Sign in with Apple\""
+          },
+          "detail": {
+            "pt": "O app usa login de terceiros para a conta principal. A regra 4.8 pede também uma opção equivalente que colete só nome e e-mail, permita esconder o e-mail e não rastreie para anúncios. \"Entrar com a Apple\" cumpre isso.",
+            "en": "The app uses a third-party login for the primary account. Guideline 4.8 also requires an equivalent option that collects only name and email, lets users hide their email and does not track for ads. \"Sign in with Apple\" meets this."
+          },
+          "fix": {
+            "pt": "Instale expo-apple-authentication e mostre o botão \"Entrar com a Apple\" junto dos outros no iOS (no Supabase: signInWithIdToken com provider \"apple\"). Exceções: só login próprio da empresa, app corporativo ou educacional com conta existente, ou cliente de um serviço de terceiros.",
+            "en": "Install expo-apple-authentication and show the \"Sign in with Apple\" button next to the others on iOS (in Supabase: signInWithIdToken with provider \"apple\"). Exceptions: company-only login, enterprise or education app with an existing account, or a client for a third-party service."
+          },
+          "rules": [
+            {
+              "name": "Apple 4.8 (Login Services)",
+              "url": "https://developer.apple.com/app-store/review/guidelines/#login-services"
+            }
+          ],
+          "where": [
+            "package.json (@react-native-google-signin/google-signin)",
+            "src/supabase.ts:12"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "politica-privacidade",
+      "title": {
+        "pt": "Link da política de privacidade",
+        "en": "Privacy policy link"
+      },
+      "store": "ambas",
+      "passed": true,
+      "findings": []
+    },
+    {
+      "id": "textos-teste",
+      "title": {
+        "pt": "Textos de teste e telas inacabadas",
+        "en": "Placeholder text and unfinished screens"
+      },
+      "store": "apple",
+      "passed": false,
+      "findings": [
+        {
+          "checkId": "textos-teste",
+          "risk": "medio",
+          "store": "apple",
+          "title": {
+            "pt": "4 texto(s) de teste ou provisório(s)",
+            "en": "4 placeholder or temporary text(s)"
+          },
+          "detail": {
+            "pt": "A Apple pede que o app enviado seja a versão final, sem texto provisório, sites vazios ou conteúdo temporário.",
+            "en": "Apple requires the submitted app to be final, without placeholder text, empty websites or temporary content."
+          },
+          "fix": {
+            "pt": "Troque cada texto pelo definitivo, tire telas \"em breve\" do caminho do revisor e use endereços de produção.",
+            "en": "Replace each text with the final one, hide \"coming soon\" screens from the reviewer path and use production URLs."
+          },
+          "rules": [
+            {
+              "name": "Apple 2.1 (App Completeness)",
+              "url": "https://developer.apple.com/app-store/review/guidelines/#app-completeness"
+            }
+          ],
+          "where": [
+            "app.json  (nome do app \"my-app\" / app name)",
+            "app/index.tsx:7  (lorem ipsum)",
+            "app/index.tsx:15  (e-mail de teste / test email)",
+            "src/supabase.ts:4  (endereço local / local address)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "compras-digitais",
+      "title": {
+        "pt": "Compra de conteúdo digital fora da loja",
+        "en": "Digital purchases outside the store"
+      },
+      "store": "ambas",
+      "passed": false,
+      "findings": [
+        {
+          "checkId": "compras-digitais",
+          "risk": "alto",
+          "store": "ambas",
+          "title": {
+            "pt": "Pagamento externo sem compra pela loja",
+            "en": "External payment without in-app purchase"
+          },
+          "detail": {
+            "pt": "O app leva para um pagamento fora da loja (Stripe, Mercado Pago, Asaas, Hotmart ou similar) e não tem compra dentro do app. Se o que é vendido é digital (assinatura, recurso premium, conteúdo), a Apple e o Google exigem a compra pela loja. Produto físico e serviço feito fora do app podem usar outro meio.",
+            "en": "The app sends users to a payment outside the store (Stripe, Mercado Pago, Asaas, Hotmart or similar) and has no in-app purchase. If what is sold is digital (subscription, premium feature, content), Apple and Google require store billing. Physical goods and services used outside the app may use other methods."
+          },
+          "fix": {
+            "pt": "Para assinatura ou recurso digital, use a compra da loja (ex.: RevenueCat com react-native-purchases). Na Apple, só a vitrine dos EUA aceita botão ou link para pagar fora; nas outras, esconda o link no iOS. Se vende algo físico ou presencial, explique isso nas notas para o revisor.",
+            "en": "For subscriptions or digital features, use store billing (e.g. RevenueCat with react-native-purchases). On Apple, only the US storefront allows buttons or links to pay elsewhere; hide the link on iOS for other storefronts. If you sell physical or in-person goods, say so in the review notes."
+          },
+          "rules": [
+            {
+              "name": "Apple 3.1.1 (In-App Purchase)",
+              "url": "https://developer.apple.com/app-store/review/guidelines/#in-app-purchase"
+            },
+            {
+              "name": "Google Play: Payments policy",
+              "url": "https://support.google.com/googleplay/android-developer/answer/9858738"
+            }
+          ],
+          "where": [
+            "app/index.tsx:9"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conteudo-usuario",
+      "title": {
+        "pt": "Conteúdo de usuários sem denúncia e bloqueio",
+        "en": "User content without report and block"
+      },
+      "store": "ambas",
+      "passed": false,
+      "findings": [
+        {
+          "checkId": "conteudo-usuario",
+          "risk": "alto",
+          "store": "ambas",
+          "title": {
+            "pt": "Usuários publicam conteúdo, mas não dá para denunciar nem bloquear",
+            "en": "Users post content, but cannot report or block"
+          },
+          "detail": {
+            "pt": "Achei publicação de posts, comentários ou mensagens entre usuários, mas nenhum fluxo de denúncia, bloqueio ou moderação. A Apple pede filtro, denúncia com resposta rápida, bloqueio e contato publicado; o Google pede moderação, denúncia, bloqueio e aceite dos termos antes de publicar.",
+            "en": "Found users posting content, comments or messages, but no report, block or moderation flow. Apple requires filtering, reporting with timely response, blocking and published contact info; Google requires moderation, reporting, blocking and accepting terms before posting."
+          },
+          "fix": {
+            "pt": "Adicione \"Denunciar\" em cada post/mensagem, \"Bloquear usuário\" no perfil, aceite dos termos antes de publicar, um filtro de palavras e um e-mail de contato visível. Diga nas notas para o revisor como a moderação funciona.",
+            "en": "Add \"Report\" on each post/message, \"Block user\" on profiles, terms acceptance before posting, a word filter and a visible contact email. Explain moderation in the review notes."
+          },
+          "rules": [
+            {
+              "name": "Apple 1.2 (User-Generated Content)",
+              "url": "https://developer.apple.com/app-store/review/guidelines/#user-generated-content"
+            },
+            {
+              "name": "Google Play: User Generated Content policy",
+              "url": "https://support.google.com/googleplay/android-developer/answer/9876937"
+            }
+          ],
+          "where": [
+            "src/supabase.ts:16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "permissoes-android",
+      "title": {
+        "pt": "Permissões sensíveis no Android",
+        "en": "Sensitive Android permissions"
+      },
+      "store": "google",
+      "passed": false,
+      "findings": [
+        {
+          "checkId": "permissoes-android",
+          "risk": "alto",
+          "store": "google",
+          "title": {
+            "pt": "Permissão sensível: READ_SMS",
+            "en": "Sensitive permission: READ_SMS"
+          },
+          "detail": {
+            "pt": "SMS e registro de chamadas são restritos a apps padrão de SMS/telefone ou exceções aprovadas no formulário de declaração.",
+            "en": "SMS and Call Log are restricted to default SMS/phone apps or exceptions approved through the declaration form."
+          },
+          "fix": {
+            "pt": "Se o app não precisa dela, tire de android.permissions ou coloque em android.blockedPermissions no app.json (bibliotecas podem adicioná-la sozinhas). Se precisa, preencha a declaração no Play Console e explique na tela por que pede.",
+            "en": "If the app does not need it, remove it from android.permissions or add it to android.blockedPermissions in app.json (libraries may add it on their own). If it does, fill in the Play Console declaration and explain on screen why you ask."
+          },
+          "rules": [
+            {
+              "name": "Google Play: Permissions and APIs that Access Sensitive Information",
+              "url": "https://support.google.com/googleplay/android-developer/answer/9888170"
+            }
+          ],
+          "where": [
+            "app.json"
+          ]
+        },
+        {
+          "checkId": "permissoes-android",
+          "risk": "alto",
+          "store": "google",
+          "title": {
+            "pt": "Permissão sensível: ACCESS_BACKGROUND_LOCATION",
+            "en": "Sensitive permission: ACCESS_BACKGROUND_LOCATION"
+          },
+          "detail": {
+            "pt": "Localização em segundo plano exige declaração, vídeo da função e aviso claro na tela.",
+            "en": "Background location requires a declaration, a video of the feature and a prominent disclosure."
+          },
+          "fix": {
+            "pt": "Se o app não precisa dela, tire de android.permissions ou coloque em android.blockedPermissions no app.json (bibliotecas podem adicioná-la sozinhas). Se precisa, preencha a declaração no Play Console e explique na tela por que pede.",
+            "en": "If the app does not need it, remove it from android.permissions or add it to android.blockedPermissions in app.json (libraries may add it on their own). If it does, fill in the Play Console declaration and explain on screen why you ask."
+          },
+          "rules": [
+            {
+              "name": "Google Play: Permissions and APIs that Access Sensitive Information",
+              "url": "https://support.google.com/googleplay/android-developer/answer/9888170"
+            }
+          ],
+          "where": [
+            "app.json"
+          ]
+        },
+        {
+          "checkId": "permissoes-android",
+          "risk": "medio",
+          "store": "google",
+          "title": {
+            "pt": "Permissão sensível: READ_MEDIA_IMAGES",
+            "en": "Sensitive permission: READ_MEDIA_IMAGES"
+          },
+          "detail": {
+            "pt": "Acesso amplo a fotos só é aceito quando é função central; para uso pontual, o Google pede o seletor de fotos do sistema.",
+            "en": "Broad photo access is only allowed for core use; for occasional use, Google requires the system photo picker."
+          },
+          "fix": {
+            "pt": "Se o app não precisa dela, tire de android.permissions ou coloque em android.blockedPermissions no app.json (bibliotecas podem adicioná-la sozinhas). Se precisa, preencha a declaração no Play Console e explique na tela por que pede.",
+            "en": "If the app does not need it, remove it from android.permissions or add it to android.blockedPermissions in app.json (libraries may add it on their own). If it does, fill in the Play Console declaration and explain on screen why you ask."
+          },
+          "rules": [
+            {
+              "name": "Google Play: Photo and Video Permissions policy",
+              "url": "https://support.google.com/googleplay/android-developer/answer/14115180"
+            }
+          ],
+          "where": [
+            "app.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "target-sdk-android",
+      "title": {
+        "pt": "Versão mínima do Android exigida (target SDK)",
+        "en": "Required Android target API level"
+      },
+      "store": "google",
+      "passed": false,
+      "findings": [
+        {
+          "checkId": "target-sdk-android",
+          "risk": "alto",
+          "store": "google",
+          "title": {
+            "pt": "Expo SDK 52 mira um Android antigo",
+            "en": "Expo SDK 52 targets an old Android"
+          },
+          "detail": {
+            "pt": "O Expo passou a mirar o Android 16 (API 36) no SDK 54. Com o SDK 52, o build sai abaixo do exigido pelo Google desde 31/08/2026.",
+            "en": "Expo started targeting Android 16 (API 36) in SDK 54. With SDK 52, the build is below what Google requires since 31 Aug 2026."
+          },
+          "fix": {
+            "pt": "Atualize para o Expo SDK 54 ou mais novo, ou defina android.targetSdkVersion: 36 no plugin expo-build-properties, e teste o app no Android 16 (tela de ponta a ponta).",
+            "en": "Upgrade to Expo SDK 54 or newer, or set android.targetSdkVersion: 36 in the expo-build-properties plugin, and test on Android 16 (edge-to-edge)."
+          },
+          "rules": [
+            {
+              "name": "Google Play: target API level requirement (API 36 since 31/08/2026)",
+              "url": "https://developer.android.com/google/play/requirements/target-sdk"
+            }
+          ],
+          "where": [
+            "package.json (expo ~52.0.0)"
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": []
+}

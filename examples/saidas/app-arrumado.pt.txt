@@ -1,0 +1,9 @@
+Pré-revisão de loja · Contas Exemplo
+Resultado: 0 risco(s) alto(s), 0 médio(s), 0 baixo(s) · 10 de 10 checagens sem problema
+
+Sem problema: Textos de permissão no iOS · Manifesto de privacidade da Apple · Exclusão de conta dentro do app · Login social sem opção equivalente (Apple) · Link da política de privacidade · Textos de teste e telas inacabadas · Compra de conteúdo digital fora da loja · Conteúdo de usuários sem denúncia e bloqueio · Permissões sensíveis no Android · Versão mínima do Android exigida (target SDK)
+
+Avisos:
+  - Links não foram testados (--offline).
+
+Isto é uma pré-revisão automática: reduz recusas comuns, mas não garante aprovação. A decisão final é sempre da Apple e do Google.

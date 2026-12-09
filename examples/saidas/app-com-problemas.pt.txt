@@ -1,0 +1,83 @@
+Pré-revisão de loja · my-app
+Resultado: 10 risco(s) alto(s), 3 médio(s), 0 baixo(s) · 0 de 10 checagens sem problema
+
+ALTO · Apple · Sem texto de permissão para câmera
+  O quê: A biblioteca expo-camera usa câmera, mas o app.json não tem NSCameraUsageDescription. O Expo coloca um texto padrão genérico, e a Apple recusa textos que não dizem para que o dado é usado.
+  Como corrigir: Em app.json, adicione ios.infoPlist.NSCameraUsageDescription (ou a opção "cameraPermission" do plugin expo-camera) com uma frase que diga o uso real. Ex.: "Usamos a câmera para você fotografar o comprovante e anexar à conta."
+  Onde: app.json
+  Regra: Apple 5.1.1(ii) (Permission / purpose strings) https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage
+
+ALTO · Apple · Texto de permissão fraco para localização
+  O quê: NSLocationWhenInUseUsageDescription = "Precisamos da localização" (curto demais, não explica o uso / too short, does not explain the use). A Apple pede que o texto explique de forma clara e completa o uso do dado.
+  Como corrigir: Reescreva dizendo o que o app faz com o dado e qual o benefício para a pessoa, em uma frase.
+  Onde: app.json
+  Regra: Apple 5.1.1(ii) (Permission / purpose strings) https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage
+
+MÉDIO · Apple · Manifesto de privacidade incompleto
+  O quê: Bibliotecas do projeto usam APIs que a Apple obriga a justificar, e o app.json não declara: NSPrivacyAccessedAPICategoryDiskSpace (react-native-device-info), NSPrivacyAccessedAPICategorySystemBootTime (react-native-device-info). O envio pode ser barrado com o aviso ITMS-91053.
+  Como corrigir: Adicione em app.json, dentro de ios.privacyManifests.NSPrivacyAccessedAPITypes, cada categoria com o motivo que se aplica ao seu uso (veja a lista de motivos na regra citada).
+  Onde: app.json
+  Regra: Apple: Privacy manifest / required reason APIs (ITMS-91053) https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api
+
+ALTO · Apple e Google Play · O app cria conta, mas não deixa excluir
+  O quê: Achei criação de conta ou login, mas nenhum fluxo de exclusão de conta no código. A Apple e o Google exigem que a pessoa consiga excluir a conta pelo próprio app; o Google também pede um link na web.
+  Como corrigir: Crie em Configurações um botão "Excluir minha conta" que apaga a conta e os dados (ex.: uma função no servidor que chama auth.admin.deleteUser no Supabase). Publique também uma página na web para pedir a exclusão e cadastre o link no Play Console.
+  Onde: src/supabase.ts:8 | src/supabase.ts:12
+  Regra: Apple 5.1.1(v) (Account Sign-In / account deletion) https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage ; Google Play: app account deletion requirements https://support.google.com/googleplay/android-developer/answer/13327111
+
+ALTO · Apple · Login com Google/Facebook sem "Entrar com a Apple"
+  O quê: O app usa login de terceiros para a conta principal. A regra 4.8 pede também uma opção equivalente que colete só nome e e-mail, permita esconder o e-mail e não rastreie para anúncios. "Entrar com a Apple" cumpre isso.
+  Como corrigir: Instale expo-apple-authentication e mostre o botão "Entrar com a Apple" junto dos outros no iOS (no Supabase: signInWithIdToken com provider "apple"). Exceções: só login próprio da empresa, app corporativo ou educacional com conta existente, ou cliente de um serviço de terceiros.
+  Onde: package.json (@react-native-google-signin/google-signin) | src/supabase.ts:12
+  Regra: Apple 4.8 (Login Services) https://developer.apple.com/app-store/review/guidelines/#login-services
+
+ALTO · Apple e Google Play · Link de política de privacidade não abre
+  O quê: https://app-com-problemas-exemplo.invalid/privacidade respondeu: erro de rede / network error (ENOTFOUND). A Apple pede URLs funcionando no envio.
+  Como corrigir: Publique a página ou corrija o endereço, e teste abrindo pelo celular.
+  Onde: app/index.tsx:12
+  Regra: Apple 5.1.1(i) (Privacy Policies) https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage ; Apple 2.1 (App Completeness) https://developer.apple.com/app-store/review/guidelines/#app-completeness
+
+MÉDIO · Apple · 4 texto(s) de teste ou provisório(s)
+  O quê: A Apple pede que o app enviado seja a versão final, sem texto provisório, sites vazios ou conteúdo temporário.
+  Como corrigir: Troque cada texto pelo definitivo, tire telas "em breve" do caminho do revisor e use endereços de produção.
+  Onde: app.json  (nome do app "my-app" / app name) | app/index.tsx:7  (lorem ipsum) | app/index.tsx:15  (e-mail de teste / test email) | src/supabase.ts:4  (endereço local / local address)
+  Regra: Apple 2.1 (App Completeness) https://developer.apple.com/app-store/review/guidelines/#app-completeness
+
+ALTO · Apple e Google Play · Pagamento externo sem compra pela loja
+  O quê: O app leva para um pagamento fora da loja (Stripe, Mercado Pago, Asaas, Hotmart ou similar) e não tem compra dentro do app. Se o que é vendido é digital (assinatura, recurso premium, conteúdo), a Apple e o Google exigem a compra pela loja. Produto físico e serviço feito fora do app podem usar outro meio.
+  Como corrigir: Para assinatura ou recurso digital, use a compra da loja (ex.: RevenueCat com react-native-purchases). Na Apple, só a vitrine dos EUA aceita botão ou link para pagar fora; nas outras, esconda o link no iOS. Se vende algo físico ou presencial, explique isso nas notas para o revisor.
+  Onde: app/index.tsx:9
+  Regra: Apple 3.1.1 (In-App Purchase) https://developer.apple.com/app-store/review/guidelines/#in-app-purchase ; Google Play: Payments policy https://support.google.com/googleplay/android-developer/answer/9858738
+
+ALTO · Apple e Google Play · Usuários publicam conteúdo, mas não dá para denunciar nem bloquear
+  O quê: Achei publicação de posts, comentários ou mensagens entre usuários, mas nenhum fluxo de denúncia, bloqueio ou moderação. A Apple pede filtro, denúncia com resposta rápida, bloqueio e contato publicado; o Google pede moderação, denúncia, bloqueio e aceite dos termos antes de publicar.
+  Como corrigir: Adicione "Denunciar" em cada post/mensagem, "Bloquear usuário" no perfil, aceite dos termos antes de publicar, um filtro de palavras e um e-mail de contato visível. Diga nas notas para o revisor como a moderação funciona.
+  Onde: src/supabase.ts:16
+  Regra: Apple 1.2 (User-Generated Content) https://developer.apple.com/app-store/review/guidelines/#user-generated-content ; Google Play: User Generated Content policy https://support.google.com/googleplay/android-developer/answer/9876937
+
+ALTO · Google Play · Permissão sensível: READ_SMS
+  O quê: SMS e registro de chamadas são restritos a apps padrão de SMS/telefone ou exceções aprovadas no formulário de declaração.
+  Como corrigir: Se o app não precisa dela, tire de android.permissions ou coloque em android.blockedPermissions no app.json (bibliotecas podem adicioná-la sozinhas). Se precisa, preencha a declaração no Play Console e explique na tela por que pede.
+  Onde: app.json
+  Regra: Google Play: Permissions and APIs that Access Sensitive Information https://support.google.com/googleplay/android-developer/answer/9888170
+
+ALTO · Google Play · Permissão sensível: ACCESS_BACKGROUND_LOCATION
+  O quê: Localização em segundo plano exige declaração, vídeo da função e aviso claro na tela.
+  Como corrigir: Se o app não precisa dela, tire de android.permissions ou coloque em android.blockedPermissions no app.json (bibliotecas podem adicioná-la sozinhas). Se precisa, preencha a declaração no Play Console e explique na tela por que pede.
+  Onde: app.json
+  Regra: Google Play: Permissions and APIs that Access Sensitive Information https://support.google.com/googleplay/android-developer/answer/9888170
+
+MÉDIO · Google Play · Permissão sensível: READ_MEDIA_IMAGES
+  O quê: Acesso amplo a fotos só é aceito quando é função central; para uso pontual, o Google pede o seletor de fotos do sistema.
+  Como corrigir: Se o app não precisa dela, tire de android.permissions ou coloque em android.blockedPermissions no app.json (bibliotecas podem adicioná-la sozinhas). Se precisa, preencha a declaração no Play Console e explique na tela por que pede.
+  Onde: app.json
+  Regra: Google Play: Photo and Video Permissions policy https://support.google.com/googleplay/android-developer/answer/14115180
+
+ALTO · Google Play · Expo SDK 52 mira um Android antigo
+  O quê: O Expo passou a mirar o Android 16 (API 36) no SDK 54. Com o SDK 52, o build sai abaixo do exigido pelo Google desde 31/08/2026.
+  Como corrigir: Atualize para o Expo SDK 54 ou mais novo, ou defina android.targetSdkVersion: 36 no plugin expo-build-properties, e teste o app no Android 16 (tela de ponta a ponta).
+  Onde: package.json (expo ~52.0.0)
+  Regra: Google Play: target API level requirement (API 36 since 31/08/2026) https://developer.android.com/google/play/requirements/target-sdk
+
+
+Isto é uma pré-revisão automática: reduz recusas comuns, mas não garante aprovação. A decisão final é sempre da Apple e do Google.

@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "my-app",
+    "slug": "my-app",
+    "version": "1.0.0",
+    "ios": {
+      "bundleIdentifier": "com.exemplo.appcomproblemas",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Precisamos da localização"
+      }
+    },
+    "android": {
+      "package": "com.exemplo.appcomproblemas",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_SMS",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.ACCESS_BACKGROUND_LOCATION"
+      ]
+    },
+    "plugins": ["expo-router", "expo-camera", "expo-location"]
+  }
+}

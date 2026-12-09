@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Contas Exemplo",
+    "slug": "contas-exemplo",
+    "ios": {
+      "privacyManifests": {
+        "NSPrivacyAccessedAPITypes": [
+          { "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults", "NSPrivacyAccessedAPITypeReasons": ["CA92.1"] }
+        ]
+      }
+    },
+    "android": { "permissions": ["android.permission.CAMERA"] },
+    "plugins": [
+      ["expo-camera", { "cameraPermission": "Usamos a câmera para você fotografar o boleto e anexar à conta da casa." }]
+    ]
+  }
+}
